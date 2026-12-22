@@ -56,10 +56,43 @@ jobs:
           tar -czf xbridge-${VERSION}-macos.tar.gz xbridge-bin/
           echo "SHA256=$(shasum -a 256 xbridge-${VERSION}-macos.tar.gz | awk '{print $1}')" >> $GITHUB_ENV
 
+      - name: Notarize
+        env:
+          NOTARY_KEY_P8_BASE64: ${{ secrets.NOTARY_KEY_P8_BASE64 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: |
+          for name in NOTARY_KEY_P8_BASE64 NOTARY_KEY_ID NOTARY_ISSUER_ID; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing repository secret $name"
+              exit 1
+            fi
+          done
+          KEY_PATH="$RUNNER_TEMP/xbridge-notary.p8"
+          SUBMISSION="$RUNNER_TEMP/xbridge-notary.zip"
+          RESULT="$RUNNER_TEMP/xbridge-notary.json"
+          printf '%s' "$NOTARY_KEY_P8_BASE64" | base64 --decode > "$KEY_PATH"
+          AUTH=(--key "$KEY_PATH" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID")
+          # notarytool does not accept tar.gz, and bare executables cannot be stapled.
+          # The zip is only for submission; the ticket is looked up online by code hash.
+          ditto -c -k --keepParent /tmp/xbridge-bin "$SUBMISSION"
+          xcrun notarytool submit "$SUBMISSION" "${AUTH[@]}" \
+            --wait --timeout 30m --output-format json > "$RESULT" || true
+          cat "$RESULT"
+          STATUS="$(jq -r '.status // empty' "$RESULT" || true)"
+          if [[ "$STATUS" != "Accepted" ]]; then
+            SUBMISSION_ID="$(jq -r '.id // empty' "$RESULT" || true)"
+            if [[ -n "$SUBMISSION_ID" ]]; then
+              xcrun notarytool log "$SUBMISSION_ID" "${AUTH[@]}" || true
+            fi
+            echo "::error::Notarization failed (status: ${STATUS:-unknown})"
+            exit 1
+          fi
+
       - name: Remove signing credentials
         if: ${{ always() }}
         run: |
-          rm -f "$RUNNER_TEMP/xbridge-signing.p12"
+          rm -f "$RUNNER_TEMP/xbridge-signing.p12" "$RUNNER_TEMP/xbridge-notary.p8"
           if [[ -f "$RUNNER_TEMP/xbridge-signing.keychain-db" ]]; then
             security delete-keychain "$RUNNER_TEMP/xbridge-signing.keychain-db"
           fi
