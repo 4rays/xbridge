@@ -172,3 +172,7 @@ Because the daemon process is stable across CLI invocations, commands reuse its 
   daemon.pid    # Daemon PID
   daemon.log    # Daemon and bridge logs
 ```
+
+## License
+
+xbridge is available under the MIT License. See [LICENSE](LICENSE).
