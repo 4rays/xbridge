@@ -15,7 +15,7 @@ enum SkillDocument {
       // swift run / swift build from a source checkout before `make install`.
       let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("skills/xbridge/SKILL.md")
+        .appendingPathComponent("Resources/xbridge-skill.md")
       if FileManager.default.fileExists(atPath: source.path) {
         return try Data(contentsOf: source)
       }

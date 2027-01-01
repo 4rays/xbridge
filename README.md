@@ -24,54 +24,21 @@ sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
 > [!WARNING]
 > In Xcode, enable MCP before using `xbridge`: open **Settings → Intelligence → Model Context Protocol** and turn it on.
 
-### Install the Skill
+### Agent Instructions
 
-If `xbridge` is already installed, `xbridge skill` prints the exact `SKILL.md` shipped with that version—no Xcode, daemon, or network required. A harness can read it directly instead of relying on a stale copied skill. Upgrade xbridge to obtain a newer bundled skill. To save a copy:
-
-```bash
-mkdir -p .agents/skills/xbridge
-xbridge skill > .agents/skills/xbridge/SKILL.md
-```
-
-#### Option 1: CLI Install (Recommended)
+`xbridge skill` prints the agent instructions shipped with the installed version. It does not need Xcode, the daemon, or a network connection, and there is nothing else to install:
 
 ```bash
-# Install all skills
-npx skills add 4rays/xbridge
-
-# Install specific skills
-npx skills add 4rays/xbridge --skill xbridge
-
-# List available skills
-npx skills add 4rays/xbridge --list
+xbridge skill
 ```
 
-This automatically installs to your `.agents/skills/` directory (and symlinks into `.claude/skills/` for Claude Code compatibility).
+Have your agent run this command before it uses `xbridge`, for example with a line in `AGENTS.md` or `CLAUDE.md`:
 
-#### Option 2: Claude Code Plugin
-
-```bash
-# Add the marketplace
-/plugin marketplace add 4rays/xbridge
-
-# Install the plugin
-/plugin install xbridge
+```markdown
+Run `xbridge skill` and follow its instructions before using `xbridge`.
 ```
 
-Or load directly from a local path:
-
-```bash
-claude --plugin-dir /path/to/xbridge
-```
-
-> Claude Code specific. For other agents, use Option 1 or Option 3.
-
-#### Option 3: Clone and Copy
-
-```bash
-git clone https://github.com/4rays/xbridge.git
-cp -r xbridge/skills/* .agents/skills/
-```
+Do not save a copy of the output, because a copy goes stale. Upgrade `xbridge` to get newer instructions.
 
 ## Usage
 
@@ -125,7 +92,7 @@ xbridge stop      # shut down the daemon
 make install
 ```
 
-Installs `xbridge` and `xbridged` to `~/.local/bin` and the bundled skill to `~/.local/share/xbridge`. Removes the obsolete `xbridge-allow` helper from that bin directory. Requires Swift 6.3+ and Xcode 27+ for native permission status.
+Installs `xbridge` and `xbridged` to `~/.local/bin` and the bundled agent instructions to `~/.local/share/xbridge`. Removes the obsolete `xbridge-allow` helper from that bin directory. Requires Swift 6.3+ and Xcode 27+ for native permission status.
 
 ## Commands
 

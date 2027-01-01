@@ -51,7 +51,7 @@ jobs:
             codesign --verify --strict --verbose=2 "/tmp/xbridge-bin/$binary"
             codesign -dv --verbose=4 "/tmp/xbridge-bin/$binary"
           done
-          install -m 644 skills/xbridge/SKILL.md /tmp/xbridge-bin/xbridge-skill.md
+          install -m 644 Resources/xbridge-skill.md /tmp/xbridge-bin/xbridge-skill.md
           cd /tmp
           tar -czf xbridge-${VERSION}-macos.tar.gz xbridge-bin/
           echo "SHA256=$(shasum -a 256 xbridge-${VERSION}-macos.tar.gz | awk '{print $1}')" >> $GITHUB_ENV
@@ -102,7 +102,7 @@ jobs:
           mkdir -p /tmp/xbridge-check/bin /tmp/xbridge-check/share/xbridge
           cp /tmp/xbridge-bin/xbridge /tmp/xbridge-check/bin/
           cp /tmp/xbridge-bin/xbridge-skill.md /tmp/xbridge-check/share/xbridge/
-          /tmp/xbridge-check/bin/xbridge skill | cmp - skills/xbridge/SKILL.md
+          /tmp/xbridge-check/bin/xbridge skill | cmp - Resources/xbridge-skill.md
 
       - name: Create GitHub release
         env:

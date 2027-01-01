@@ -42,7 +42,7 @@ To check what tools the connected Xcode actually exposes: `xbridge tools`
 
 ## Skill Scope
 
-`skills/xbridge/SKILL.md` is the source of the instructions shipped by `xbridge skill`. Keep it focused on the CLI's interfaces to Apple's Xcode MCP server and Device Hub. Do not add third-party tool guidance, general simulator lifecycle management, or project-specific development recipes. Describe supported operations positively rather than listing unrelated command-line tools to prohibit. Workflow composition belongs to the caller, not this tool reference. Do not vendor the document into dotfiles or project repositories.
+`Resources/xbridge-skill.md` is the source of the instructions shipped by `xbridge skill`. Keep it focused on the CLI's interfaces to Apple's Xcode MCP server and Device Hub. Do not add third-party tool guidance, general simulator lifecycle management, or project-specific development recipes. Describe supported operations positively rather than listing unrelated command-line tools to prohibit. Workflow composition belongs to the caller, not this tool reference. Do not vendor the document into dotfiles or project repositories. `xbridge skill` is the only distribution channel: do not add a `skills/` folder, a `SKILL.md`, or a `.claude-plugin/` manifest to this repository.
 
 ## Swift Concurrency (Swift 6)
 
