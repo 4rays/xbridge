@@ -78,13 +78,21 @@ sudo xcrun mcp-server approve <request-id> --for-24-hours
 
 Agent and folder requests may require separate approvals. Re-read status after each approval, then retry the original workspace operation to confirm access. Use `--always` only for a signed agent or folder when durable trust is intended; unsigned agents do not support it. Do not enable `--unsafe-always-allow-all-agents` to bypass approval. If using `--xcode-path`, select the same Xcode via `DEVELOPER_DIR` for manual `xcrun` commands.
 
+To use a specific Xcode, pass `--xcode-path <path>` before the command name. The daemon reads this flag only when it starts, so stop a running daemon first:
+
+```bash
+xbridge stop
+xbridge --xcode-path /Applications/Xcode.app/Contents/Developer list-workspaces
+```
+
 To manage the daemon manually:
 
 ```bash
 xbridge status    # daemon and bridge health
-xbridge restart   # restart the MCP bridge
-xbridge stop      # shut down the daemon
+xbridge stop      # shut down the daemon and its bridge connection
 ```
+
+If the bridge exits, the daemon restarts it on the next project command. To force a fresh bridge connection, run `xbridge stop`, then any project command, such as `xbridge list-workspaces`. That command starts a new daemon and a new bridge. `stop` needs an interactive terminal; pass `--force` to run it from a script.
 
 ## Install from Source
 
