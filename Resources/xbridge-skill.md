@@ -47,9 +47,10 @@ If the output indicates the bridge is not running, tell the user:
 > open MyApp.xcodeproj   # or .xcworkspace
 > ```
 >
-> Then check status again — the daemon auto-recovers the bridge once Xcode is running:
+> Then run a project command. It restarts a bridge that is down; `xbridge status` only reports health:
 >
 > ```bash
+> xbridge list-workspaces
 > xbridge status
 > ```
 >
@@ -107,7 +108,7 @@ Agent and folder permissions are separate. Unsigned agents can be approved for *
 
 ### Timeouts
 
-Build, test, and log commands can run for minutes on large projects. Always pass `--timeout` when calling these via `xbridge call`, or set a generous shell timeout. Start conservative and scale up:
+Build, test, and log commands can run for minutes on large projects. Always set a generous shell timeout when running these, including via `xbridge call`. Start conservative and scale up:
 
 | Project size                  | Suggested timeout |
 | ----------------------------- | ----------------- |
@@ -432,7 +433,7 @@ xbridge --workspace workspace1 device-install "Verify Login Flow" \
 
 ### Xcode run and Device Hub interaction
 
-1. `xbridge status` until `bridge : healthy`; inspect native status for server availability and the intended workspace. Open the project with `open-workspace` if needed.
+1. Check `xbridge status` for `bridge : healthy`. If the bridge is down, run `xbridge list-workspaces` to restart it, then check again. Inspect native status for server availability and the intended workspace. Open the project with `open-workspace` if needed.
 2. `xbridge list-workspaces` — pick the entry whose path is inside the repo root. Pass `--workspace <id>` when more than one is open.
 3. `list-schemes` / `list-destinations`. Resolve a requested destination to its returned title. Report a missing destination and stop. Omit `--device` for the focused or currently selected Xcode destination. If the destination was not specified, ask whether to use the selected destination or a named one from `list-destinations`.
 4. If the app is already installed and no Xcode build was requested, skip this step. For an Xcode build-and-run, use `xbridge --workspace <id> run --device "iPhone 18 Pro"`. Omit `--device` when the focused Xcode destination is the one to use. Add `--debugger` only when a debug session is needed. On failure, inspect `issues` and `build-log`, report the failure, and stop.
@@ -539,4 +540,4 @@ Do not run sudo, request a password, configure passwordless sudo, or click an Al
 
 `--always` grants durable trust only to **signed agents and folders**. Unsigned agents, such as an unsigned `xbridged`, must use `--for-24-hours`. Offer durable trust only when the human wants it and the request supports it. Do not use `--unsafe-always-allow-all-agents`, clear all permissions, or broaden folder access to avoid approval.
 
-If `--xcode-path` selects a different Xcode, use the same `DEVELOPER_DIR` for native status and the human's approval command. If `mcp-server` is unavailable, report that Xcode 27+ is required for native permission management. Do not fall back to Accessibility traversal.
+If `--xcode-path` selects a different Xcode, use the same `DEVELOPER_DIR` for native status and the human's approval command. Pass `--xcode-path <path>` before the command name. The daemon reads it only when it starts, so if a daemon is already running, ask the human to run `xbridge stop` first. If `mcp-server` is unavailable, report that Xcode 27+ is required for native permission management. Do not fall back to Accessibility traversal.

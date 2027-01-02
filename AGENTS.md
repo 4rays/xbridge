@@ -18,7 +18,7 @@
 ## Running
 
 - Start daemon manually: `.build/debug/xbridged &`
-- After rebuilding xbridged, run `xbridge stop` first — old daemon is still bound to the socket
+- After rebuilding xbridged, run `xbridge stop` first (`xbridge stop --force` without an interactive terminal) — old daemon is still bound to the socket
 - Daemon socket: `~/Library/Application Support/xbridge/daemon.sock`
 - Daemon log: `~/Library/Application Support/xbridge/daemon.log`
 
